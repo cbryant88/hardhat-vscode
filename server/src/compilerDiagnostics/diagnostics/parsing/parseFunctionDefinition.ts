@@ -18,32 +18,36 @@ export function parseFunctionDefinition(
     return null;
   }
 
-  const { functionSourceLocation } = diagnostic.data as {
-    functionSourceLocation: { start: number; end: number };
-  };
+  try {
+    const { functionSourceLocation } = diagnostic.data as {
+      functionSourceLocation: { start: number; end: number };
+    };
 
-  const functionText = document.getText(
-    Range.create(
-      document.positionAt(functionSourceLocation.start),
-      document.positionAt(functionSourceLocation.end)
-    )
-  );
+    const functionText = document.getText(
+      Range.create(
+        document.positionAt(functionSourceLocation.start),
+        document.positionAt(functionSourceLocation.end)
+      )
+    );
 
-  const ast = parser.parse(functionText, {
-    range: true,
-    tolerant: true,
-    tokens: true,
-  });
+    const ast = parser.parse(functionText, {
+      range: true,
+      tolerant: true,
+      tokens: true,
+    });
 
-  if (
-    ast.tokens === undefined ||
-    ast.children.length === 0 ||
-    ast.children[0].type !== "FunctionDefinition"
-  ) {
+    if (
+      ast.tokens === undefined ||
+      ast.children.length === 0 ||
+      ast.children[0].type !== "FunctionDefinition"
+    ) {
+      return null;
+    }
+
+    const functionDefinition = ast.children[0];
+
+    return { functionDefinition, tokens: ast.tokens, functionSourceLocation };
+  } catch {
     return null;
   }
-
-  const functionDefinition = ast.children[0];
-
-  return { functionDefinition, tokens: ast.tokens, functionSourceLocation };
 }
